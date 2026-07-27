@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>二年级暑假学习打卡工作台</title>
+<style>
+:root{--bg:#f5f0fa;--bg2:#ede4fa;--card-bg:#fff;--text:#1a1a1a;--text2:#6b5d8a;--text3:#8b7bb0;--text4:#9b8dc4;--primary:#8b5cf6;--primary-light:#a78bfa;--primary-bg:#f3e8ff;--radius:18px;--shadow:0 4px 14px rgba(139,92,246,0.06)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);height:100%;overflow:hidden}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh}
+.phone{width:390px;height:844px;background:linear-gradient(180deg,var(--bg),var(--bg2));border-radius:40px;overflow:hidden;box-shadow:0 20px 60px rgba(120,80,200,0.25);position:relative;display:flex;flex-direction:column}
+.status-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 28px 6px;font-size:15px;font-weight:600;color:var(--text);flex-shrink:0}
+.status-right{display:flex;align-items:center;gap:6px}
+.battery{width:26px;height:12px;border:1px solid var(--text);border-radius:3px;position:relative;padding:1px}
+.battery::after{content:'';position:absolute;right:-3px;top:3px;width:2px;height:4px;background:var(--text);border-radius:0 1px 1px 0}
+.battery-fill{display:block;height:100%;width:80%;background:var(--text);border-radius:1px}
+.layout{display:flex;flex:1;overflow:hidden}
+.sidebar{width:78px;background:rgba(255,255,255,0.5);backdrop-filter:blur(10px);padding:8px 0 8px 8px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;flex-shrink:0}
+.side-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;font-size:10px;color:var(--text4);cursor:pointer;transition:all 0.2s}
+.side-item.active{background:linear-gradient(135deg,var(--primary-light),var(--primary));color:#fff;box-shadow:0 4px 12px rgba(139,92,246,0.4)}
+.side-icon{font-size:20px;line-height:1}
+.main-area{flex:1;overflow-y:auto;padding:0 12px 0 6px}
+.page{display:none}.page.active{display:block}
+.page-title{font-size:20px;font-weight:800;color:var(--text);padding:6px 4px 2px}
+.date-text{font-size:11px;color:var(--text3);padding:0 4px 12px}
+.progress-card{background:linear-gradient(135deg,var(--primary-bg),#e9d5ff);border-radius:22px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+.progress-card::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:rgba(255,255,255,0.4);border-radius:50%}
+.progress-ring{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0}
+.ring{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--primary) 0deg,#c4b5fd calc(var(--p,0)*3.6deg),rgba(255,255,255,0.5) 0);display:flex;align-items:center;justify-content:center;position:relative}
+.ring::before{content:'';position:absolute;inset:10px;background:#fff;border-radius:50%}
+.ring-num{position:relative;font-size:28px;font-weight:800;color:#7c3aed}
+.progress-label{text-align:center;font-size:11px;color:var(--text2);margin-top:4px}
+.section-title{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;color:var(--text);padding:6px 4px 10px}
+.task-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.task-card{background:var(--card-bg);border-radius:var(--radius);padding:12px;position:relative;box-shadow:var(--shadow);cursor:pointer;transition:transform 0.15s}
+.task-card:active{transform:scale(0.97)}
+.task-icon{font-size:26px;margin-bottom:6px;display:block}
+.task-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px}
+.task-en{font-size:10px;color:var(--text4);margin-bottom:4px}
+.task-desc{font-size:11px;color:var(--text2);line-height:1.3}
+.check-circle{position:absolute;top:10px;right:10px;width:22px;height:22px;border:1.5px solid #d4c5f0;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.check-circle.done{background:var(--primary);border-color:var(--primary)}
+.check-circle.done::after{content:'✓';color:#fff;font-size:12px;font-weight:800}
+.checkin-banner{background:linear-gradient(135deg,var(--primary-light),var(--primary));border-radius:22px;padding:16px 20px;margin:14px 0;color:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(139,92,246,0.35);cursor:pointer}
+.banner-icon{font-size:32px}.banner-title{font-size:17px;font-weight:800}.banner-sub{font-size:11px;opacity:0.9}
+.bottom-nav{display:flex;align-items:center;justify-content:space-around;padding:6px 8px 16px;background:#fff;border-top:1px solid #f0e8fa;flex-shrink:0}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--text4);padding:6px 10px;border-radius:12px;cursor:pointer;position:relative;transition:all 0.2s}
+.nav-item.active{color:var(--primary)}
+.nav-icon{font-size:22px}
+.nav-badge{position:absolute;top:0;right:4px;background:#ef4444;color:#fff;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.rewards-header{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:var(--radius);padding:16px;margin:10px 0}
+.sunshine-icon{font-size:36px}.sunshine-amount{font-size:28px;font-weight:800;color:#b45309}.sunshine-label{font-size:12px;color:#92400e}
+.reward-card{background:var(--card-bg);border-radius:var(--radius);padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.r-icon{font-size:32px}.r-info{flex:1}.r-name{font-size:15px;font-weight:700}.r-desc{font-size:11px;color:var(--text2)}.r-cost{font-size:16px;font-weight:700;color:#b45309}
+.r-btn{background:linear-gradient(135deg,var(--primary-light),var(--primary));color:#fff;border:none;padding:8px 16px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.r-btn:disabled{background:#d4c5f0;cursor:not-allowed}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.day-header{font-size:11px;color:var(--text4);padding:6px 0}
+.day-cell{padding:8px 2px;border-radius:10px;font-size:12px;cursor:pointer}
+.day-cell.today{background:var(--primary);color:#fff;font-weight:700}
+.day-cell.done{background:#dcfce7;color:#166534}
+.day-cell.partial{background:#fef3c7;color:#92400e}
+.day-cell.empty{color:#d4c5f0}
+.streak-card{background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:var(--radius);padding:14px;margin:10px 0;text-align:center}
+.streak-num{font-size:36px;font-weight:800;color:#b45309}.streak-label{font-size:12px;color:#92400e}
+.subject-header{background:linear-gradient(135deg,var(--primary-bg),#e9d5ff);border-radius:var(--radius);padding:14px;margin-bottom:12px;text-align:center}
+.subject-name{font-size:20px;font-weight:800}.subject-book{font-size:12px;color:var(--text2);margin-top:4px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{background:var(--card-bg);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat-num{font-size:28px;font-weight:800;color:var(--primary)}.stat-label{font-size:11px;color:var(--text2);margin-top:4px}
+.chart-bar{display:flex;align-items:flex-end;gap:4px;height:100px;padding:8px 0}
+.bar{flex:1;background:linear-gradient(180deg,var(--primary-light),var(--primary));border-radius:6px 6px 0 0;min-height:4px;position:relative}
+.bar-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text3)}
+.farm-header{display:flex;justify-content:space-around;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:var(--radius);padding:12px;margin:8px 0 12px;flex-wrap:wrap;gap:4px}
+.farm-stat{text-align:center;min-width:50px}.farm-stat-icon{font-size:22px}.farm-stat-val{font-size:16px;font-weight:800;color:#166534}.farm-stat-label{font-size:9px;color:#15803d}
+.farm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.farm-plot{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:32px;position:relative;transition:all 0.2s}
+.farm-plot.empty{background:#cbd5e1;border:2px dashed #94a3b8}
+.farm-plot.growing{background:#dcfce7;border:2px solid #86efac}
+.farm-plot.ready{background:#fef3c7;border:2px solid #fbbf24;animation:pulse 1s infinite}
+.farm-plot.bear{background:#fee2e2;border:2px solid #fca5a5}
+.bear-icon{font-size:36px;animation:shake 0.5s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.seed-badge{background:var(--card-bg);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:var(--shadow);cursor:pointer}
+.s-icon{font-size:20px}.s-count{color:var(--primary);font-size:16px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal-box{background:#fff;border-radius:20px;padding:24px;width:300px;text-align:center}
+.modal-box h3{font-size:18px;margin-bottom:8px}
+.modal-box p{font-size:13px;color:var(--text2);margin-bottom:16px}
+.modal-btn{background:var(--primary);color:#fff;border:none;padding:10px 28px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;margin:0 6px}
+.modal-btn.cancel{background:#e5e7eb;color:#333}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;z-index:999;animation:fadeInOut 2s forwards;pointer-events:none}
+@keyframes fadeInOut{0%{opacity:0;transform:translateX(-50%) translateY(-10px)}15%{opacity:1;transform:translateX(-50%) translateY(0)}85%{opacity:1}100%{opacity:0}}
+.main-area::-webkit-scrollbar,.sidebar::-webkit-scrollbar{width:3px}
+.main-area::-webkit-scrollbar-thumb{background:#d4c5f0;border-radius:3px}
+.card-blue{background:linear-gradient(135deg,#f0f4ff,#e0e7ff)}
+.card-pink{background:linear-gradient(135deg,#fef3f9,#fce7f3)}
+.card-green{background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
+.card-yellow{background:linear-gradient(135deg,#fffbeb,#fef3c7)}
+.card-purple{background:linear-gradient(135deg,#faf5ff,#f3e8ff)}
+.card-cyan{background:linear-gradient(135deg,#ecfeff,#cffafe)}
+.card-orange{background:linear-gradient(135deg,#fff7ed,#ffedd5)}
+.admin-btn{background:var(--primary);color:#fff;border:none;padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-right:6px;margin-bottom:6px}
+.admin-btn.danger{background:#ef4444}.admin-btn.green{background:#22c55e}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="status-bar"><span id="statusTime">17:00</span><div class="status-right"><span>📶</span><span>📡</span><div class="battery"><span class="battery-fill"></span></div></div></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="side-item active" data-page="home"><span class="side-icon">📋</span><span>每日计划</span></div>
+<div class="side-item" data-page="records"><span class="side-icon">📚</span><span>打卡记录</span></div>
+<div class="side-item" data-page="chinese"><span class="side-icon">📝</span><span>语文</span></div>
+<div class="side-item" data-page="math"><span class="side-icon">📐</span><span>数学</span></div>
+<div class="side-item" data-page="sport"><span class="side-icon">🏃</span><span>运动</span></div>
+<div class="side-item" data-page="rewards"><span class="side-icon">🎁</span><span>奖励中心</span></div>
+<div class="side-item" data-page="stats"><span class="side-icon">📊</span><span>统计</span></div>
+</aside>
+<main class="main-area" id="mainArea">
+<div class="page active" id="page-home">
+<div class="page-title">二年级暑假 · 快乐学习！</div>
+<div class="date-text" id="homeDate"></div>
+<div class="progress-card"><div class="progress-ring"><div class="ring" id="progressRing" style="--p:0"><div class="ring-num" id="progressNum">0%</div></div></div><div class="progress-label">整体完成进度 · 坚持每日打卡，遇见更棒的自己 ✨</div></div>
+<div class="section-title">🎯 <span>每日计划</span></div><div class="task-grid" id="dailyPlanGrid"></div>
+<div class="checkin-banner" id="checkinBanner"><span class="banner-icon">🏆</span><div><div class="banner-title">每日打卡</div><div class="banner-sub">坚持就是胜利，加油！</div></div></div>
+<div class="section-title">📝 <span>语文打卡 · 人教版二上</span></div><div class="task-grid" id="chineseTaskGrid"></div>
+<div class="section-title">📐 <span>数学打卡</span></div><div class="task-grid" id="mathTaskGrid"></div>
+<div class="section-title">🏃 <span>运动打卡</span></div><div class="task-grid" id="sportTaskGrid"></div>
+<div style="height:20px"></div>
+</div>
+<div class="page" id="page-records">
+<div class="page-title">打卡记录</div><div class="date-text" id="recordsDate"></div>
+<div class="streak-card"><div class="streak-num" id="streakNum">0</div><div class="streak-label">连续打卡天数 🔥</div></div>
+<div class="section-title">📅 <span>本周打卡日历</span></div><div class="calendar" id="calendarView"></div><div style="height:30px"></div>
+<div class="section-title">📊 <span>各科完成情况</span></div><div id="subjectStats"></div><div style="height:20px"></div>
+</div>
+<div class="page" id="page-chinese">
+<div class="subject-header"><div class="subject-name">📝 语文</div><div class="subject-book">人教版二年级上册</div></div>
+<div class="section-title">🎯 <span>今日任务</span></div><div class="task-grid" id="chinesePageGrid"></div><div style="height:20px"></div>
+</div>
+<div class="page" id="page-math">
+<div class="subject-header"><div class="subject-name">📐 数学</div><div class="subject-book">人教版二年级上册</div></div>
+<div class="section-title">🎯 <span>今日任务</span></div><div class="task-grid" id="mathPageGrid"></div><div style="height:20px"></div>
+</div>
+<div class="page" id="page-sport">
+<div class="subject-header"><div class="subject-name">🏃 运动</div><div class="subject-book">每天运动，健康成长</div></div>
+<div class="section-title">🎯 <span>今日运动任务</span></div><div class="task-grid" id="sportPageGrid"></div><div style="height:20px"></div>
+</div>
+<div class="page" id="page-rewards">
+<div class="page-title">奖励中心</div><div class="date-text">用阳光积分兑换奖励吧！</div>
+<div class="rewards-header"><span class="sunshine-icon">☀️</span><div><div class="sunshine-amount" id="sunshineAmount">0</div><div class="sunshine-label">当前阳光积分</div></div></div>
+<div class="section-title">🎁 <span>可兑换奖励</span></div><div id="rewardList"></div><div style="height:20px"></div>
+</div>
+<div class="page" id="page-farm">
+<div class="page-title">🌾 我的农场</div><div class="date-text">完成学习打卡，种菜赚金币！</div>
+<div class="farm-header"><div class="farm-stat"><div class="farm-stat-icon">🪙</div><div class="farm-stat-val" id="farmGold">0</div><div class="farm-stat-label">金币</div></div><div class="farm-stat"><div class="farm-stat-icon">🌻</div><div class="farm-stat-val" id="farmSeedsCommon">0</div><div class="farm-stat-label">通用种子</div></div><div class="farm-stat"><div class="farm-stat-icon">📝</div><div class="farm-stat-val" id="farmSeedsChinese">0</div><div class="farm-stat-label">语文种子</div></div><div class="farm-stat"><div class="farm-stat-icon">📐</div><div class="farm-stat-val" id="farmSeedsMath">0</div><div class="farm-stat-label">数学种子</div></div></div>
+<div class="section-title">🌱 <span>我的农田</span></div><div class="farm-grid" id="farmGrid"></div>
+<div class="section-title">💡 <span>玩法说明</span></div>
+<div class="task-card card-green"><div class="task-desc">📌 完成单科打卡 → 获得 <b>专属种子 + 5阳光</b><br>📌 语文数学两科全打卡 → 额外奖励 <b>3个通用种子 + 10阳光</b><br>📌 未完成科目 → 农场出现小熊🐻破坏作物，扣除5金币<br>📌 种植→浇水→等待30秒→收获 → 获得10-15金币</div></div>
+<div style="height:20px"></div>
+</div>
+<div class="page" id="page-stats">
+<div class="page-title">学习统计</div><div class="date-text">坚持就是胜利，看看你的进步！</div>
+<div class="stat-grid"><div class="stat-card"><div class="stat-num" id="statTotalDays">0</div><div class="stat-label">累计打卡天数</div></div><div class="stat-card"><div class="stat-num" id="statStreak">0</div><div class="stat-label">连续打卡天数</div></div><div class="stat-card"><div class="stat-num" id="statTodayPct">0%</div><div class="stat-label">今日完成率</div></div><div class="stat-card"><div class="stat-num" id="statSunshine">0</div><div class="stat-label">阳光积分</div></div></div>
+<div class="section-title">📈 <span>本周完成趋势</span></div><div class="task-card"><div class="chart-bar" id="weekChart"></div></div><div style="height:24px"></div>
+<div class="section-title">📊 <span>各科完成情况</span></div><div id="statsSubjectList"></div><div style="height:20px"></div>
+</div>
+<div class="page" id="page-publish">
+<div class="page-title">分享打卡</div><div class="date-text">分享你的学习成果！</div>
+<div class="checkin-banner" style="background:linear-gradient(135deg,#ff6b9d,#f43f5e)"><span class="banner-icon">📸</span><div><div class="banner-title">今日打卡成果</div><div class="banner-sub" id="publishSummary">完成 0 项任务</div></div></div>
+<div style="height:20px"></div>
+</div>
+<div class="page" id="page-messages">
+<div class="page-title">消息通知</div><div class="date-text">系统提醒和成就通知</div><div id="messageList"></div><div style="height:20px"></div>
+</div>
+<div class="page" id="page-me">
+<div class="page-title">我的</div><div class="date-text">个人中心</div>
+<div class="progress-card" style="text-align:center;padding:20px"><div style="font-size:60px">🌟</div><div style="font-size:20px;font-weight:800;margin-top:8px">二年级小学霸</div><div style="font-size:12px;color:var(--text2);margin-top:4px">Lv.1</div></div>
+<div class="stat-grid" style="margin-bottom:12px"><div class="stat-card"><div class="stat-num" id="meStreak">0</div><div class="stat-label">连续打卡</div></div><div class="stat-card"><div class="stat-num" id="meSunshine">0</div><div class="stat-label">阳光积分</div></div></div>
+<div class="task-card" style="cursor:pointer" onclick="resetToday()"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">🔄</span><div><div class="task-name">重置今日打卡</div><div class="task-desc">清除今天的打卡记录重新开始</div></div></div></div>
+<div style="height:20px"></div>
+</div>
+</main>
+</div>
+<nav class="bottom-nav"><div class="nav-item active" data-page="home"><span class="nav-icon">🏠</span><span>首页</span></div><div class="nav-item" data-page="publish"><span class="nav-icon">➕</span><span>发布</span></div><div class="nav-item" data-page="messages"><span class="nav-icon">💬</span><span>消息</span><span class="nav-badge" id="msgBadge" style="display:none">!</span></div><div class="nav-item" data-page="farm"><span class="nav-icon">🌾</span><span>我的农场</span></div><div class="nav-item" data-page="me"><span class="nav-icon">👤</span><span>我的</span></div></nav>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal-overlay" id="seedModal" style="display:none"><div class="modal-box"><h3>🌱 选择种子种植</h3><p>选择一种种子种到这块田地里</p><div id="seedOptions" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px"></div><button class="modal-btn cancel" onclick="closeModal('seedModal')">取消</button></div></div>
+<div class="modal-overlay" id="confirmModal" style="display:none"><div class="modal-box"><h3 id="confirmTitle">确认</h3><p id="confirmMsg">确定操作吗？</p><button class="modal-btn cancel" onclick="closeModal('confirmModal')">取消</button><button class="modal-btn" id="confirmOkBtn">确定</button></div></div>
+<div class="modal-overlay" id="reciteModal" style="display:none"><div class="modal-box" style="width:330px;max-height:80vh;overflow-y:auto;text-align:left"><h3 id="reciteModalTitle" style="text-align:center">📜 今日背诵</h3><div id="reciteModalBody"></div><div style="text-align:center;margin-top:16px;display:flex;gap:8px;justify-content:center"><button class="modal-btn cancel" onclick="closeModal('reciteModal')">关闭</button><button class="modal-btn" id="reciteCheckinBtn">✅ 已背诵，打卡</button></div></div></div>
+
+<script>
+// ═══ 内置数据 ═══
+const BUILTIN_TASKS = {
+  subjects:{
+    chinese:{name:"语文",textbook:"人教版二年级上册",tasks:[
+      {id:"c_recite",name:"每日背诵",desc:"背诵今日分配的古诗/课文",icon:"📜",en:"Recite",type:"recite",subject:"chinese"},
+      {id:"c1",name:"练字",desc:"每日练习铅笔字15分钟",icon:"✍️",en:"Calligraphy"},
+      {id:"c2",name:"课文预习",desc:"预习新课课文，标注生字词",icon:"📖",en:"Preview"}
+    ]},
+    math:{name:"数学",textbook:"人教版二年级上册",tasks:[
+      {id:"m1",name:"口算练习",desc:"完成20道口算题",icon:"🔢",en:"Mental Math"},
+      {id:"m2",name:"应用题",desc:"完成2道应用题",icon:"📝",en:"Word Problem"},
+      {id:"m3",name:"乘法口诀",desc:"背诵乘法口诀表",icon:"✖️",en:"Multiplication"}
+    ]},
+    sport:{name:"运动",tasks:[
+      {id:"s1",name:"跳绳",desc:"跳绳300个，分2组完成",icon:"🪢",en:"Jump Rope"},
+      {id:"s2",name:"跑步",desc:"跑步或快走15分钟",icon:"🏃",en:"Running"},
+      {id:"s3",name:"护眼操",desc:"做眼保健操2次",icon:"👀",en:"Eye Exercise"}
+    ]}
+  },
+  daily_plan:[
+    {id:"dp1",name:"户外运动",desc:"户外跑步或跳绳20分钟",icon:"🏃‍♂️",en:"Outdoor Exercise"},
+    {id:"dp2",name:"护眼操",desc:"做眼保健操2次",icon:"👀",en:"Eye Exercise"},
+    {id:"dp3",name:"课外阅读",desc:"阅读课外书20分钟",icon:"📚",en:"Reading"},
+    {id:"dp4",name:"长高操",desc:"拉伸跳跃训练15分钟",icon:"🤸",en:"Height Exercise"},
+    {id:"dp5",name:"数学口算",desc:"完成20道口算练习",icon:"🔢",en:"Mental Math"},
+    {id:"dp6",name:"练字",desc:"练习铅笔字15分钟",icon:"✍️",en:"Calligraphy"}
+  ]
+};
+
+const BUILTIN_REWARDS = [
+  {id:"r1",name:"看动画30分钟",icon:"📺",cost:30,desc:"兑换后可以看30分钟动画片"},
+  {id:"r2",name:"零食奖励",icon:"🍬",cost:20,desc:"兑换一份喜欢的零食"},
+  {id:"r3",name:"外出游玩",icon:"🎡",cost:100,desc:"周末外出游玩一次"},
+  {id:"r4",name:"小玩具",icon:"🧸",cost:80,desc:"兑换一个小玩具"},
+  {id:"r5",name:"贴纸奖励",icon:"⭐",cost:10,desc:"获得一张精美贴纸"},
+  {id:"r6",name:"娱乐时长+1小时",icon:"⏰",cost:50,desc:"延长自由娱乐时间1小时"},
+  {id:"r7",name:"选一本新书",icon:"📚",cost:60,desc:"家长帮你买一本喜欢的书"},
+  {id:"r8",name:"免做一项家务",icon:"🧹",cost:15,desc:"今天可以免做一项家务"}
+];
+
+// 二年级上必背古诗文（14篇）
+const BUILTIN_CHINESE_ITEMS = [
+  {day:1,title:"梅花",author:"王安石",type:"古诗",content:"墙角数枝梅，凌寒独自开。遥知不是雪，为有暗香来。"},
+  {day:2,title:"小儿垂钓",author:"胡令能",type:"古诗",content:"蓬头稚子学垂纶，侧坐莓苔草映身。路人借问遥招手，怕得鱼惊不应人。"},
+  {day:3,title:"登鹳雀楼",author:"王之涣",type:"古诗",content:"白日依山尽，黄河入海流。欲穷千里目，更上一层楼。"},
+  {day:4,title:"望庐山瀑布",author:"李白",type:"古诗",content:"日照香炉生紫烟，遥看瀑布挂前川。飞流直下三千尺，疑是银河落九天。"},
+  {day:5,title:"村居",author:"高鼎",type:"古诗",content:"草长莺飞二月天，拂堤杨柳醉春烟。儿童散学归来早，忙趁东风放纸鸢。"},
+  {day:6,title:"咏柳",author:"贺知章",type:"古诗",content:"碧玉妆成一树高，万条垂下绿丝绦。不知细叶谁裁出，二月春风似剪刀。"},
+  {day:7,title:"赠汪伦",author:"李白",type:"古诗",content:"李白乘舟将欲行，忽闻岸上踏歌声。桃花潭水深千尺，不及汪伦送我情。"},
+  {day:8,title:"草",author:"白居易",type:"古诗",content:"离离原上草，一岁一枯荣。野火烧不尽，春风吹又生。"},
+  {day:9,title:"宿新市徐公店",author:"杨万里",type:"古诗",content:"篱落疏疏一径深，树头花落未成阴。儿童急走追黄蝶，飞入菜花无处寻。"},
+  {day:10,title:"望天门山",author:"李白",type:"古诗",content:"天门中断楚江开，碧水东流至此回。两岸青山相对出，孤帆一片日边来。"},
+  {day:11,title:"绝句",author:"杜甫",type:"古诗",content:"两个黄鹂鸣翠柳，一行白鹭上青天。窗含西岭千秋雪，门泊东吴万里船。"},
+  {day:12,title:"江雪",author:"柳宗元",type:"古诗",content:"千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。"},
+  {day:13,title:"悯农（其一）",author:"李绅",type:"古诗",content:"春种一粒粟，秋收万颗子。四海无闲田，农夫犹饿死。"},
+  {day:14,title:"悯农（其二）",author:"李绅",type:"古诗",content:"锄禾日当午，汗滴禾下土。谁知盘中餐，粒粒皆辛苦。"}
+];
+
+// ═══ localStorage ═══
+function LS(key,val){if(val!==undefined){localStorage.setItem('g2_'+key,JSON.stringify(val));return val}try{return JSON.parse(localStorage.getItem('g2_'+key))||null}catch(e){return null}}
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+let todayCheckins=LS('checkins')||{};
+let farmData=LS('farm')||{gold:0,total_gold:0,seeds:{chinese:0,math:0,common:3},fields:Array.from({length:8},(_,i)=>({id:i,state:"empty",crop:null,grow_time:null,watered:false})),bear_fields:[],items:[],last_bear_check:""};
+let sunshine=LS('sunshine')||0;
+let rewardHistory=LS('rewardHistory')||[];
+let reciteProgress=LS('reciteProgress')||{chinese_day:0};
+let reciteData=null;
+
+const cardColors=['card-blue','card-pink','card-green','card-yellow','card-purple','card-cyan','card-orange'];
+const seedIcons={chinese:'📝',math:'📐',common:'🌻'};
+const seedNames={chinese:'语文种子',math:'数学种子',common:'通用种子'};
+const sideBarPages=['home','records','chinese','math','sport','rewards','stats'];
+const bottomNavPages=['home','publish','messages','farm','me'];
+
+function saveAll(){LS('checkins',todayCheckins);LS('farm',farmData);LS('sunshine',sunshine);LS('rewardHistory',rewardHistory);LS('reciteProgress',reciteProgress)}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2000)}
+function closeModal(id){document.getElementById(id).style.display='none'}
+function confirmDialog(title,msg,onOk){document.getElementById('confirmTitle').textContent=title;document.getElementById('confirmMsg').textContent=msg;document.getElementById('confirmModal').style.display='flex';document.getElementById('confirmOkBtn').onclick=()=>{closeModal('confirmModal');onOk()}}
+function formatDate(){const d=new Date();const days=['日','一','二','三','四','五','六'];return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+days[d.getDay()]}
+function updateTime(){const d=new Date();document.getElementById('statusTime').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+
+// ═══ 路由 ═══
+function navigateTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target=document.getElementById('page-'+page);if(target)target.classList.add('active');
+  document.querySelectorAll('.side-item').forEach(s=>s.classList.remove('active'));
+  if(sideBarPages.includes(page)){const si=document.querySelector('.side-item[data-page="'+page+'"]');if(si)si.classList.add('active')}
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(bottomNavPages.includes(page)){const ni=document.querySelector('.nav-item[data-page="'+page+'"]');if(ni)ni.classList.add('active')}
+  document.getElementById('mainArea').scrollTop=0;
+  refreshPageData(page);location.hash=page;
+}
+
+function refreshPageData(page){
+  switch(page){
+    case'home':loadHome();break;case'records':loadRecords();break;
+    case'chinese':loadSubjectPage('chinese','chinesePageGrid');break;case'math':loadSubjectPage('math','mathPageGrid');break;
+    case'sport':loadSubjectPage('sport','sportPageGrid');break;case'rewards':loadRewards();break;
+    case'farm':loadFarm();break;case'stats':loadStats();break;
+    case'publish':loadPublish();break;case'messages':loadMessages();break;case'me':loadMe();break;
+  }
+}
+
+// ═══ 背诵数据 ═══
+function getTodayRecite(){
+  const chIdx=reciteProgress.chinese_day%BUILTIN_CHINESE_ITEMS.length;
+  const chItems=[BUILTIN_CHINESE_ITEMS[chIdx]];
+  return{chinese:{items:chItems,done:'c_recite'in(todayCheckins[todayKey()]||{})}}
+}
+
+// ═══ 任务卡片 ═══
+function renderTaskCard(task,idx){
+  const td=todayCheckins[todayKey()]||{};
+  const done=td[task.id]?'done':'';
+  const color=cardColors[idx%cardColors.length];
+  const isRecite=task.type==='recite';
+  let clickFn="toggleCheckin('"+task.id+"')";
+  if(isRecite)clickFn="openReciteModal('"+task.subject+"')";
+  return '<div class="task-card '+color+'" onclick="'+clickFn+'"><span class="task-icon">'+task.icon+'</span><span class="check-circle '+done+'"></span><div class="task-name">'+task.name+'</div><div class="task-en">'+(task.en||'')+'</div><div class="task-desc">'+task.desc+'</div></div>';
+}
+
+// ═══ 打卡 ═══
+function toggleCheckin(taskId){
+  const tk=todayKey();
+  if(!todayCheckins[tk])todayCheckins[tk]={};
+  if(todayCheckins[tk][taskId]){delete todayCheckins[tk][taskId]}else{todayCheckins[tk][taskId]={time:new Date().toISOString()}}
+  saveAll();updateAllCheckCircles();updateProgress();checkSeeds();
+  toast(todayCheckins[tk][taskId]?'✅ 打卡成功！':'已取消打卡');
+}
+
+function checkSeeds(){
+  const tk=todayKey();const td=todayCheckins[tk]||{};
+  let allDone=true;
+  for(const sk of['chinese','math']){
+    const ids=BUILTIN_TASKS.subjects[sk].tasks.map(t=>t.id);
+    const complete=ids.every(id=>td[id]);
+    if(complete){farmData.seeds[sk]+=2;sunshine+=5}else{allDone=false}
+  }
+  if(allDone){farmData.seeds.common+=3;sunshine+=10}
+  // 推进背诵
+  if(td.c_recite)reciteProgress.chinese_day=(reciteProgress.chinese_day+1)%BUILTIN_CHINESE_ITEMS.length;
+  saveAll();
+}
+
+function updateAllCheckCircles(){
+  const td=todayCheckins[todayKey()]||{};
+  document.querySelectorAll('.task-card').forEach(card=>{
+    const onclick=card.getAttribute('onclick');if(!onclick)return;
+    const m=onclick.match(/toggleCheckin\('([^']+)'\)/);if(!m)return;
+    const circle=card.querySelector('.check-circle');
+    if(circle){if(td[m[1]])circle.classList.add('done');else circle.classList.remove('done')}
+  });
+}
+
+function updateProgress(){
+  const td=todayCheckins[todayKey()]||{};
+  let total=0,done=0;
+  BUILTIN_TASKS.daily_plan.forEach(t=>{total++;if(td[t.id])done++});
+  Object.values(BUILTIN_TASKS.subjects).forEach(subj=>{subj.tasks.forEach(t=>{total++;if(td[t.id])done++})});
+  const pct=total>0?Math.round(done/total*100):0;
+  document.getElementById('progressRing').style.setProperty('--p',pct);
+  document.getElementById('progressNum').textContent=pct+'%';
+}
+
+// ═══ 页面加载 ═══
+function loadHome(){
+  document.getElementById('homeDate').textContent=formatDate();
+  document.getElementById('dailyPlanGrid').innerHTML=BUILTIN_TASKS.daily_plan.map((t,i)=>renderTaskCard(t,i)).join('');
+  document.getElementById('chineseTaskGrid').innerHTML=BUILTIN_TASKS.subjects.chinese.tasks.map((t,i)=>renderTaskCard(t,i)).join('');
+  document.getElementById('mathTaskGrid').innerHTML=BUILTIN_TASKS.subjects.math.tasks.map((t,i)=>renderTaskCard(t,i+3)).join('');
+  document.getElementById('sportTaskGrid').innerHTML=BUILTIN_TASKS.subjects.sport.tasks.map((t,i)=>renderTaskCard(t,i)).join('');
+  updateProgress();
+}
+
+function loadSubjectPage(subject,gridId){
+  document.getElementById(gridId).innerHTML=BUILTIN_TASKS.subjects[subject].tasks.map((t,i)=>renderTaskCard(t,i)).join('');
+}
+
+function loadRecords(){
+  document.getElementById('recordsDate').textContent=formatDate();
+  const streak=calcStreak();
+  document.getElementById('streakNum').textContent=streak;
+  const cal=document.getElementById('calendarView');
+  const headers=['一','二','三','四','五','六','日'];
+  let html=headers.map(h=>'<div class="day-header">'+h+'</div>').join('');
+  const today=new Date();const dayOfWeek=today.getDay()===0?6:today.getDay()-1;
+  const monday=new Date(today);monday.setDate(today.getDate()-dayOfWeek);
+  const totalTasks=BUILTIN_TASKS.daily_plan.length+Object.values(BUILTIN_TASKS.subjects).reduce((s,subj)=>s+subj.tasks.length,0);
+  for(let i=0;i<7;i++){
+    const d=new Date(monday);d.setDate(monday.getDate()+i);
+    const dk=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const dayData=todayCheckins[dk]||{};const count=Object.keys(dayData).length;
+    const isToday=dk===todayKey();let cls='day-cell';
+    if(isToday)cls+=' today';else if(count===totalTasks)cls+=' done';else if(count>0)cls+=' partial';else cls+=' empty';
+    html+='<div class="'+cls+'">'+d.getDate()+'</div>';
+  }
+  cal.innerHTML=html;
+  const td=todayCheckins[todayKey()]||{};
+  const subjList=document.getElementById('subjectStats');let sHtml='';
+  for(const[sk,subj]of Object.entries(BUILTIN_TASKS.subjects)){
+    const ids=subj.tasks.map(t=>t.id);const dn=ids.filter(id=>td[id]).length;const pct=Math.round(dn/ids.length*100);
+    const complete=dn===ids.length;const color=complete?'card-green':(dn>0?'card-yellow':'card-pink');
+    sHtml+='<div class="task-card '+color+'" style="margin-bottom:8px;display:flex;align-items:center;gap:10px"><span style="font-size:24px">'+(complete?'✅':'⏳')+'</span><div style="flex:1"><div class="task-name">'+subj.name+'</div><div class="task-desc">已完成 '+dn+'/'+ids.length+' 项 ('+pct+'%)</div></div></div>';
+  }
+  subjList.innerHTML=sHtml;
+}
+
+function calcStreak(){
+  let streak=0;const dt=new Date();
+  while(true){
+    const dk=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    if(todayCheckins[dk]&&Object.keys(todayCheckins[dk]).length>0){streak++;dt.setDate(dt.getDate()-1)}else break;
+  }
+  return streak;
+}
+
+function loadRewards(){
+  document.getElementById('sunshineAmount').textContent=sunshine;
+  document.getElementById('rewardList').innerHTML=BUILTIN_REWARDS.map(r=>{
+    const can=sunshine>=r.cost;
+    return '<div class="reward-card"><span class="r-icon">'+r.icon+'</span><div class="r-info"><div class="r-name">'+r.name+'</div><div class="r-desc">'+r.desc+'</div></div><div style="text-align:center;margin-right:8px"><div class="r-cost">☀️'+r.cost+'</div><button class="r-btn" '+(!can?'disabled':'')+' onclick="exchangeReward(\''+r.id+'\')">兑换</button></div></div>';
+  }).join('');
+}
+
+function exchangeReward(id){
+  const r=BUILTIN_REWARDS.find(x=>x.id===id);if(!r)return;
+  if(sunshine<r.cost){toast('❌ 阳光不足，继续加油！');return}
+  confirmDialog('兑换确认','确定要用 '+r.cost+' 阳光兑换「'+r.name+'」吗？',()=>{
+    sunshine-=r.cost;rewardHistory.push({reward_id:id,name:r.name,cost:r.cost,time:new Date().toISOString()});
+    saveAll();toast('🎉 兑换成功！获得「'+r.name+'」');loadRewards();
+  });
+}
+
+// ═══ 农场 ═══
+function loadFarm(){
+  checkBear();
+  document.getElementById('farmGold').textContent=farmData.gold;
+  document.getElementById('farmSeedsCommon').textContent=farmData.seeds.common;
+  document.getElementById('farmSeedsChinese').textContent=farmData.seeds.chinese;
+  document.getElementById('farmSeedsMath').textContent=farmData.seeds.math;
+  const grid=document.getElementById('farmGrid');
+  grid.innerHTML=farmData.fields.map(f=>{
+    let cls='empty',content='',extra='';
+    if(farmData.bear_fields.includes(f.id)){cls='bear';content='<span class="bear-icon">🐻</span>';extra='<div style="font-size:9px;color:#dc2626;margin-top:2px">点击修复</div>'}
+    else if(f.state==='growing'){cls=f.watered?'ready':'growing';const cropIcon=seedIcons[f.crop]||'🌱';content='<span>'+((f.watered?'🌾':cropIcon))+'</span>';extra=f.watered?'<div style="font-size:9px;color:#b45309;margin-top:2px">可收获</div>':'<div style="font-size:9px;color:#166534;margin-top:2px">点击浇水</div>'}
+    else{content='<span style="opacity:0.4">➕</span>';extra='<div style="font-size:9px;color:#94a3b8;margin-top:2px">空地</div>'}
+    return '<div class="farm-plot '+cls+'" onclick="onPlotClick('+f.id+')">'+content+extra+'</div>';
+  }).join('');
+}
+
+function checkBear(){
+  const tk=todayKey();const td=todayCheckins[tk]||{};
+  if(farmData.last_bear_check===tk)return;
+  farmData.bear_fields=[];
+  for(const sk of['chinese','math']){
+    const ids=BUILTIN_TASKS.subjects[sk].tasks.map(t=>t.id);
+    if(!ids.every(id=>td[id])){
+      const idxMap={chinese:[0,1],math:[2,3]};
+      farmData.bear_fields.push(...idxMap[sk]);
+      farmData.gold=Math.max(0,farmData.gold-5);
+    }
+  }
+  farmData.last_bear_check=tk;saveAll();
+}
+
+function onPlotClick(fieldId){
+  const field=farmData.fields[fieldId];
+  if(farmData.bear_fields.includes(fieldId)){farmData.bear_fields=farmData.bear_fields.filter(x=>x!==fieldId);farmData.seeds.common+=1;saveAll();toast('🔧 田地已修复！获得1个通用种子');loadFarm();return}
+  if(field.state==='empty'){showSeedModal(fieldId);return}
+  if(field.state==='growing'&&!field.watered){field.watered=true;saveAll();toast('💧 浇水成功！');loadFarm();return}
+  if(field.state==='growing'&&field.watered){
+    const elapsed=(new Date()-new Date(field.grow_time))/1000;
+    if(elapsed<30){toast('作物还在生长中，还需等待'+Math.ceil(30-elapsed)+'秒');return}
+    const gold=field.crop==='common'?15:10;
+    farmData.gold+=gold;farmData.total_gold+=gold;
+    field.state='empty';field.crop=null;field.grow_time=null;field.watered=false;
+    saveAll();toast('🎉 收获成功！获得 '+gold+' 金币');loadFarm();return;
+  }
+}
+
+function showSeedModal(fieldId){
+  const options=document.getElementById('seedOptions');let html='';
+  for(const[type,count]of Object.entries(farmData.seeds)){
+    if(count>0)html+='<button class="seed-badge" onclick="plantSeed('+fieldId+',\''+type+'\')"><span class="s-icon">'+seedIcons[type]+'</span><span>'+seedNames[type]+'</span><span class="s-count">×'+count+'</span></button>';
+  }
+  if(!html)html='<p style="color:var(--text2);font-size:13px">没有可用种子，请先完成学习打卡！</p>';
+  options.innerHTML=html;document.getElementById('seedModal').style.display='flex';
+}
+
+function plantSeed(fieldId,seedType){
+  closeModal('seedModal');
+  if(farmData.seeds[seedType]<=0){toast('种子不足');return}
+  farmData.seeds[seedType]-=1;
+  farmData.fields[fieldId].state='growing';farmData.fields[fieldId].crop=seedType;
+  farmData.fields[fieldId].grow_time=new Date().toISOString();farmData.fields[fieldId].watered=false;
+  saveAll();toast('🌱 种下了'+seedNames[seedType]+'！记得浇水哦');loadFarm();
+}
+
+// ═══ 统计 ���══
+function loadStats(){
+  const allDays=Object.keys(todayCheckins).filter(k=>Object.keys(todayCheckins[k]).length>0);
+  document.getElementById('statTotalDays').textContent=allDays.length;
+  document.getElementById('statStreak').textContent=calcStreak();
+  const td=todayCheckins[todayKey()]||{};
+  const totalTasks=BUILTIN_TASKS.daily_plan.length+Object.values(BUILTIN_TASKS.subjects).reduce((s,subj)=>s+subj.tasks.length,0);
+  const doneCount=Object.keys(td).length;
+  document.getElementById('statTodayPct').textContent=(totalTasks>0?Math.round(doneCount/totalTasks*100):0)+'%';
+  document.getElementById('statSunshine').textContent=sunshine;
+  // 柱状图
+  const chart=document.getElementById('weekChart');
+  const today=new Date();const dayOfWeek=today.getDay()===0?6:today.getDay()-1;
+  let maxC=1;const weekData=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const dk=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const c=Object.keys(todayCheckins[dk]||{}).length;weekData.push({day:['日','一','二','三','四','五','六'][d.getDay()],count:c,total:totalTasks});if(c>maxC)maxC=c;
+  }
+  chart.innerHTML=weekData.map(w=>{
+    const h=Math.round(w.count/maxC*80);const color=w.count===w.total?'#22c55e':(w.count>0?'#fbbf24':'#e5e7eb');
+    return '<div class="bar" style="height:'+Math.max(h,4)+'px;background:linear-gradient(180deg,'+color+','+color+'dd)"><span class="bar-label">'+w.day+'</span></div>';
+  }).join('');
+  // 各科
+  const subjList=document.getElementById('statsSubjectList');let sHtml='';
+  for(const[sk,subj]of Object.entries(BUILTIN_TASKS.subjects)){
+    const ids=subj.tasks.map(t=>t.id);const dn=ids.filter(id=>td[id]).length;const pct=Math.round(dn/ids.length*100);
+    const complete=dn===ids.length;const color=complete?'card-green':(dn>0?'card-yellow':'card-pink');
+    sHtml+='<div class="task-card '+color+'" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="task-name">'+subj.name+'</div><div class="task-desc">已完成 '+dn+'/'+ids.length+' 项</div></div><div style="font-size:24px;font-weight:800;color:var(--primary)">'+pct+'%</div></div><div style="background:#f0e8fa;height:8px;border-radius:4px;margin-top:8px;overflow:hidden"><div style="background:var(--primary);height:100%;width:'+pct+'%;border-radius:4px"></div></div></div>';
+  }
+  subjList.innerHTML=sHtml;
+}
+
+function loadPublish(){document.getElementById('publishSummary').textContent='今日已完成 '+Object.keys(todayCheckins[todayKey()]||{}).length+' 项任务'}
+function loadMessages(){
+  const msgs=[];const count=Object.keys(todayCheckins[todayKey()]||{}).length;
+  if(count>0)msgs.push({icon:'✅',title:'打卡提醒',desc:'今日已完成 '+count+' 项任务，太棒了！'});
+  else msgs.push({icon:'⏰',title:'打卡提醒',desc:'今天的任务还没开始哦，快去打卡吧！'});
+  if(farmData.bear_fields.length>0)msgs.push({icon:'🐻',title:'农场警报',desc:'小熊破坏了 '+farmData.bear_fields.length+' 块田地！'});
+  msgs.push({icon:'🌟',title:'每日寄语',desc:'好好学习，天天向上！'});
+  document.getElementById('messageList').innerHTML=msgs.map(m=>'<div class="task-card card-blue" style="margin-bottom:8px;display:flex;gap:10px;align-items:flex-start"><span style="font-size:28px">'+m.icon+'</span><div style="flex:1"><div class="task-name">'+m.title+'</div><div class="task-desc">'+m.desc+'</div></div></div>').join('');
+  document.getElementById('msgBadge').style.display=farmData.bear_fields.length>0?'flex':'none';
+}
+
+function loadMe(){
+  document.getElementById('meStreak').textContent=calcStreak();
+  document.getElementById('meSunshine').textContent=sunshine;
+}
+
+function resetToday(){
+  confirmDialog('重置确认','确定要清除今日所有打卡记录吗？',()=>{
+    delete todayCheckins[todayKey()];saveAll();
+    updateAllCheckCircles();updateProgress();toast('✅ 今日打卡已重置');
+  });
+}
+
+// ═══ 背诵弹窗 ═══
+function openReciteModal(subject){
+  reciteData=getTodayRecite();
+  const modal=document.getElementById('reciteModal');
+  const title=document.getElementById('reciteModalTitle');
+  const body=document.getElementById('reciteModalBody');
+  const btn=document.getElementById('reciteCheckinBtn');
+  title.textContent='📜 今日语文背诵';
+  const ch=reciteData.chinese;
+  body.innerHTML=ch.items.map(item=>'<div style="background:#faf5ff;border-radius:12px;padding:12px;margin-bottom:8px"><div style="font-size:16px;font-weight:700;color:var(--primary);margin-bottom:4px">'+item.title+'</div><div style="font-size:12px;color:var(--text2);margin-bottom:6px">'+item.author+' · '+item.type+'</div><div style="font-size:13px;color:var(--text);line-height:1.7;background:#fff;padding:10px;border-radius:8px">'+item.content+'</div></div>').join('');
+  btn.onclick=()=>{toggleCheckin('c_recite');closeModal('reciteModal')};
+  btn.style.display=ch.done?'none':'inline-block';
+  modal.style.display='flex';
+}
+
+// ═══ 初始化 ═══
+function init(){
+  updateTime();setInterval(updateTime,30000);
+  document.querySelectorAll('.side-item').forEach(item=>{item.addEventListener('click',()=>navigateTo(item.dataset.page))});
+  document.querySelectorAll('.nav-item').forEach(item=>{item.addEventListener('click',()=>navigateTo(item.dataset.page))});
+  document.getElementById('checkinBanner').addEventListener('click',()=>navigateTo('farm'));
+  const hash=location.hash.replace('#','');
+  if(hash&&document.getElementById('page-'+hash))navigateTo(hash);else navigateTo('home');
+}
+
+window.addEventListener('hashchange',()=>{const hash=location.hash.replace('#','');if(hash&&document.getElementById('page-'+hash))navigateTo(hash)});
+init();
+</script>
+</body>
+</html>
